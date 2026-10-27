@@ -960,19 +960,42 @@ status_statement[i] <- paste0(
 
       }
       } else {
-        trend_statement[i] <- paste0(
-          "Linear regression shows a ",
-          ifelse(estimate > 0, "increase", "decrease"),
-          " of ",
-          round(estimate, 2), unit_text,
-          " per year (p = ",
-          round(p_value, 3),
-          ") between ",
-          first_year,
-          " and ",
-          latest_year,
-          "."
-        )
+
+        if (grepl("trophic", indicator, ignore.case = TRUE)) {
+
+          trend_statement[i] <- paste0(
+            "Linear regression shows a ",
+            ifelse(estimate > 0, "increase", "decrease"),
+            " of ",
+            round(estimate, 2), " ", indicator_var_name,
+            " for ",
+            paste(paste0(unique(data$ai_trophic_level),"s"), collapse = ", "),
+            " per year (p = ",
+            round(p_value, 3),
+            ") between ",
+            first_year,
+            " and ",
+            latest_year,
+            "."
+          )
+
+        } else {
+
+          trend_statement[i] <- paste0(
+            "Linear regression shows a ",
+            ifelse(estimate > 0, "increase", "decrease"),
+            " of ",
+            round(estimate, 2), unit_text,
+            " per year (p = ",
+            round(p_value, 3),
+            ") between ",
+            first_year,
+            " and ",
+            latest_year,
+            "."
+          )
+
+        }
       }
 
     } else {
