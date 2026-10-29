@@ -689,6 +689,25 @@ plot_indicator <- function(data,indicator,units,id, plot_type, year, indicator_v
         )
       }
 
+      if ('storminess'  %in% plot_type[i]) {
+        plot_list[[i]] <- ggplot(data, aes(x = date_revamped, y = value)) +
+          geom_line(color = "grey60", na.rm = TRUE) +
+          geom_point(
+            data = data %>% filter(potential_storm == TRUE),
+            color = "red",
+            size = 1,
+            na.rm = TRUE
+          ) +
+          facet_wrap(~ parameter, scales = "free_y", ncol = 1) +
+          labs(
+            title = "Buoy Measurements and Potential Storm Events",
+            x = "Date",
+            y = "Measured value",
+            caption = "Red points indicate observations identified as potential storms."
+          ) +
+          theme_minimal()
+      }
+
       if("boxplot" %in% plot_type[i]) {
         # Create decade grouping
         data$decade_group <- floor(data[[year]] / bin_width) * bin_width
