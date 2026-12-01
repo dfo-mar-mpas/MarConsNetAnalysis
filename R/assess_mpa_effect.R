@@ -322,6 +322,26 @@ assess_mpa_effect <- function(
             control_polygons_raster$buffer_distance[ID]
         )
 
+      # --------------------------------------------------------
+      # Calculate indicator value within each MPA
+      # --------------------------------------------------------
+
+      mpa_medians <- mpa_values |>
+        dplyr::group_by(ID) |>
+        dplyr::summarise(
+          median_inside = median(
+            .data[[value_col]],
+            na.rm = TRUE
+          ),
+          n_inside = sum(
+            !is.na(.data[[value_col]])
+          ),
+          .groups = "drop"
+        ) |>
+        dplyr::mutate(
+          areaID = mpa_polygons[[areaID]][ID]
+        )
+
       # ==========================================================
       # SF POINT WORKFLOW
       # ==========================================================
@@ -483,6 +503,7 @@ assess_mpa_effect <- function(
     # ==========================================================
     # CALCULATE MPA EFFECT
     # ==========================================================
+
     nesteddata <- mpa_medians |>
       dplyr::left_join(
         control_medians |>
@@ -535,26 +556,6 @@ assess_mpa_effect <- function(
         climate = metadata$climate,
         design_target = metadata$design_target,
 
-        # ------------------------------------------------------
-        # Status statement
-        # ------------------------------------------------------
-
-        # status_statement = paste0(
-        #
-        #   areaID,
-        #   " had a median ",
-        #   indicator_var_name,
-        #   " value of ",
-        #   round(median_inside, 2),
-        #   " inside the MPA compared with ",
-        #   round(median_outside, 2),
-        #   " in the associated ",
-        #   buffer_distance,
-        #   " control area. The difference was ",
-        #   round(difference, 2),
-        #   "."
-        # ),
-
         status_statement = paste0(
           areaID,
           " had ",
@@ -580,6 +581,10 @@ assess_mpa_effect <- function(
         trend_statement =
           "Temporal information not needed for this type of analysis."
       )
+
+
+
+
 
     # ==========================================================
     # STORE RASTER FOR EACH MPA
@@ -607,6 +612,11 @@ assess_mpa_effect <- function(
           )
         }
       )
+
+      nesteddata  <- nesteddata |>
+        dplyr::distinct(areaID, .keep_all = TRUE)
+
+
 
       nesteddata$data <- mpa_rasters
 
@@ -676,6 +686,7 @@ assess_mpa_effect <- function(
         quality_statement,
         data
       )
+
   } else if (scoring == "mpa effect: trend difference") {
 
     # ----------------------------------------------------------
