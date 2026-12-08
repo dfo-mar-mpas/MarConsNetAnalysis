@@ -36,12 +36,8 @@ plot_indicator <- function(data,indicator,units,id, plot_type, year, indicator_v
   }
   }
 
-
-
-  if(!is.null(data) &&
-     terra::hasValues(data) &&
-     !all(is.na(terra::values(data)))){
-
+  if(!is.null(data)){
+# && terra::hasValues(data) && !all(is.na(terra::values(data)))
     plot_list <- list()
 
     for (i in seq_along(plot_type)) {
@@ -1014,8 +1010,6 @@ if (any(grepl("sf", class(data)))) {
 
         library(dplyr)
         library(ggplot2)
-
-        #browser()
 
         if ('species' %in% names(data)) {
           names(data)[which(names(data) == 'species')] <- 'scientificName'
